@@ -1,26 +1,239 @@
 @import "tailwindcss";
 
+/* Color System: Warm Terminal */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f9f8f5;
+  --surface: #f0eeea;
+  --surface-raised: #ffffff;
+  --border-default: #dbd8d0;
+  --text-primary: #14141a;
+  --text-secondary: #4a4a56;
+  --text-muted: #8a8a96;
+  --accent: #16a355;
+  --accent-hover: #138e49;
+  --accent-subtle: #16a35510;
+  --accent-glow: #16a35526;
+  --danger: #e11d48;
+  --success: #16a355;
+  --glass-bg: rgba(249, 248, 245, 0.82);
+  --glass-border: rgba(219, 216, 208, 0.6);
+  --column-in-progress: #e89117;
+  --column-completed: #8854d0;
+}
+
+.dark {
+  --bg: #0c0c0e;
+  --surface: #14141a;
+  --surface-raised: #1c1c24;
+  --border-default: #2a2a36;
+  --text-primary: #e4e4ec;
+  --text-secondary: #9898aa;
+  --text-muted: #5c5c6e;
+  --accent: #22d67a;
+  --accent-hover: #1abc68;
+  --accent-subtle: #22d67a0f;
+  --accent-glow: #22d67a1f;
+  --danger: #f43f5e;
+  --success: #22d67a;
+  --glass-bg: rgba(12, 12, 14, 0.82);
+  --glass-border: rgba(42, 42, 54, 0.6);
+  --column-in-progress: #f59e0b;
+  --column-completed: #a78bfa;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border-default: var(--border-default);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-glow: var(--accent-glow);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-column-in-progress: var(--column-in-progress);
+  --color-column-completed: var(--column-completed);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-syne);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Grain noise overlay */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+.dark .grain::before {
+  opacity: 0.045;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.35s ease-out both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+
+.animate-cursor-blink {
+  animation: cursor-blink 1.2s ease-in-out infinite;
+}
+
+/* Stagger children on mount */
+.stagger > * {
+  animation: fade-in-up 0.4s ease-out both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 70ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 210ms; }
+.stagger > *:nth-child(5) { animation-delay: 280ms; }
+.stagger > *:nth-child(6) { animation-delay: 350ms; }
+.stagger > *:nth-child(7) { animation-delay: 420ms; }
+.stagger > *:nth-child(8) { animation-delay: 490ms; }
+
+/* ---------- Frosted glass ---------- */
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border-color: var(--glass-border);
+}
+
+/* ---------- Card hover lift ---------- */
+
+.card-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.dark .card-lift:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Dragging state ---------- */
+
+.dragging-card {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+  border-color: var(--accent) !important;
+}
+
+.dark .dragging-card {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Custom input focus ---------- */
+
+input[type="text"]:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ---------- Scrollbar ---------- */
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ---------- Droppable highlight ---------- */
+
+.drop-active {
+  background: var(--accent-subtle);
+  border-radius: 10px;
+}
+
+/* ---------- Modal / Palette Animations ---------- */
+
+@keyframes backdrop-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse-accent {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  50% { box-shadow: 0 0 0 8px transparent; }
+}
+
+.animate-backdrop {
+  animation: backdrop-fade-in 0.2s ease-out both;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.25s ease-out both;
+}
+
+.animate-pulse-accent {
+  animation: pulse-accent 1.5s ease-in-out infinite;
 }
